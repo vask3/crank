@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vasko's CRANKED Game</title>
+  <style>
+    body { margin: 0; background: #111; color: #fff; font-family: sans-serif; overflow: hidden; user-select: none; }
+    #game { position: relative; width: 100vw; height: 100vh; background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: flex-end; transition: filter 0.2s ease; }
+    #sprite { position: absolute; bottom: 0; left: 25%; transform: translateX(-50%); max-height: 85vh; pointer-events: none; z-index: 2; transition: transform 0.15s ease; }
+    #sprite2 { position: absolute; bottom: 0; right: 25%; transform: translateX(50%); max-height: 85vh; pointer-events: none; z-index: 2; transition: transform 0.15s ease; }
+    #sprite3 { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); max-height: 85vh; pointer-events: none; z-index: 2; transition: transform 0.15s ease; }
+    #popup-pic { position: absolute; top: 10%; left: 50%; transform: translateX(-50%); max-width: 300px; max-height: 230px; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 8px 25px rgba(0,0,0,0.7); display: none; z-index: 4; }
+    #choices { position: absolute; top: 35%; left: 50%; transform: translate(-50%, -35%); display: flex; flex-direction: column; gap: 10px; z-index: 10; }
+    .choice-btn { background: rgba(20, 20, 30, 0.9); color: #fff; border: 2px solid #555; padding: 12px 24px; font-size: 18px; cursor: pointer; border-radius: 6px; }
+    .choice-btn:hover { background: #334; border-color: #88f; }
+    #box { background: rgba(15, 15, 20, 0.85); border-top: 2px solid #444; padding: 20px 30px; min-height: 120px; z-index: 5; cursor: pointer; }
+    #name { font-weight: bold; color: #7aa2f7; font-size: 20px; margin-bottom: 8px; }
+    #text { font-size: 18px; line-height: 1.4; }
+
+    #crank-meter {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(15, 15, 20, 0.9);
+      border: 2px solid #ff4d4d;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: bold;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    @keyframes crankShake {
+      0% { transform: translate(0px, 0px) rotate(0deg); }
+      25% { transform: translate(calc(var(--shake, 0) * -1px), calc(var(--shake, 0) * 0.7px)) rotate(calc(var(--tilt, 0) * -0.25deg)); }
+      50% { transform: translate(calc(var(--shake, 0) * 1px), calc(var(--shake, 0) * -0.7px)) rotate(calc(var(--tilt, 0) * 0.25deg)); }
+      75% { transform: translate(calc(var(--shake, 0) * -0.8px), calc(var(--shake, 0) * -0.6px)) rotate(calc(var(--tilt, 0) * -0.15deg)); }
+      100% { transform: translate(0px, 0px) rotate(0deg); }
+    }
+
+    .cranked-active {
+      animation: crankShake var(--speed, 0.25s) infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="crank-meter">CRANK: <span id="crank-val">1</span> / 11</div>
+
+  <div id="game">
+    <img id="sprite" src="" style="display:none;">
+    <img id="sprite2" src="" style="display:none;">
+    <img id="sprite3" src="" style="display:none;">
+    <img id="popup-pic" src="">
+    <div id="choices"></div>
+    <div id="box">
+      <div id="name"></div>
+      <div id="text">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    let lines = [];
+    let labels = {};
+    let index = 0;
+    let waitingForChoice = false;
+    let crankLevel = 1;
+
+    fetch('script.txt')
+      .then(r => r.text())
+      .then(data => {
+        lines = data.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+        lines.forEach((line, i) => {
+          if (line.startsWith('label ') && line.endsWith(':')) {
+            labels[line.slice(6, -1).trim()] = i;
+          }
+        });
+        setCrank(1);
+        next();
+      });
+
+    function setCrank(level) {
+      crankLevel = Math.max(1, Math.min(11, Number(level) || 1));
+      document.getElementById('crank-val').textContent = crankLevel;
+
+      const gameEl = document.getElementById('game');
+      const boxEl = document.getElementById('box');
+      const textEl = document.getElementById('text');
+      const nameEl = document.getElementById('name');
+
+      const shakePx = crankLevel <= 3 ? 0 : (crankLevel - 3) * 2.2;
+      const tiltDeg = crankLevel <= 4 ? 0 : (crankLevel - 4) * 1.4;
+      const speedSec = Math.max(0.06, 0.35 - crankLevel * 0.025).toFixed(2) + 's';
+
+      gameEl.style.setProperty('--shake', shakePx);
+      gameEl.style.setProperty('--tilt', tiltDeg);
+      gameEl.style.setProperty('--speed', speedSec);
+      gameEl.classList.toggle('cranked-active', crankLevel >= 4);
+
+      const fontSize = 18 + (crankLevel - 1) * 2.2;
+      textEl.style.fontSize = `${fontSize}px`;
+      textEl.style.textTransform = crankLevel >= 8 ? 'uppercase' : 'none';
+      textEl.style.fontWeight = crankLevel >= 6 ? 'bold' : 'normal';
+
+      nameEl.style.color = crankLevel >= 8 ? '#ff4d4d' : (crankLevel >= 5 ? '#ffb86c' : '#7aa2f7');
+      boxEl.style.borderTopColor = crankLevel >= 9 ? '#ff2a2a' : (crankLevel >= 5 ? '#ff9f1c' : '#444');
+      boxEl.style.background = crankLevel >= 10 ? 'rgba(60, 10, 15, 0.92)' : 'rgba(15, 15, 20, 0.85)';
+
+      const contrast = 100 + (crankLevel - 1) * 8;
+      const saturate = 100 + (crankLevel - 1) * 15;
+      gameEl.style.filter = `contrast(${contrast}%) saturate(${saturate}%)`;
+
+      const sp1 = document.getElementById('sprite');
+      const sp2 = document.getElementById('sprite2');
+      if (crankLevel >= 7) {
+        const angle = (crankLevel - 6) * 2.5;
+        sp1.style.transform = `translateX(-50%) rotate(${-angle}deg) scale(${1 + (crankLevel - 6) * 0.03})`;
+        sp2.style.transform = `translateX(50%) rotate(${angle}deg) scale(${1 + (crankLevel - 6) * 0.03})`;
+      } else {
+        sp1.style.transform = 'translateX(-50%)';
+        sp2.style.transform = 'translateX(50%)';
+      }
+    }
+
+    function next() {
+      if (waitingForChoice || index >= lines.length) return;
+      let line = lines[index++];
+
+      if (line.startsWith('label ')) {
+        next();
+      } else if (line.startsWith('crank ')) {
+        setCrank(line.slice(6).trim());
+        next();
+      } else if (line.startsWith('scene ')) {
+        document.getElementById('game').style.backgroundImage = `url('images/${line.slice(6).trim()}')`;
+        next();
+      } else if (line.startsWith('show2 ')) {
+        let sp2 = document.getElementById('sprite2');
+        sp2.src = `images/${line.slice(6).trim()}`;
+        sp2.style.display = 'block';
+        next();
+      } else if (line.startsWith('show3 ')) {
+        let sp3 = document.getElementById('sprite3');
+        sp3.src = `images/${line.slice(6).trim()}`;
+        sp3.style.display = 'block';
+        next();
+      } else if (line.startsWith('show ')) {
+        let sp = document.getElementById('sprite');
+        sp.src = `images/${line.slice(5).trim()}`;
+        sp.style.display = 'block';
+        next();
+      } else if (line === 'hidepic') {
+        document.getElementById('popup-pic').style.display = 'none';
+        next();
+      } else if (line === 'hide2') {
+        document.getElementById('sprite2').style.display = 'none';
+        next();
+      } else if (line === 'hide3') {
+        document.getElementById('sprite3').style.display = 'none';
+        next();
+      } else if (line === 'hide') {
+        document.getElementById('sprite').style.display = 'none';
+        next();
+      } else if (line.startsWith('pic ')) {
+        let pic = document.getElementById('popup-pic');
+        pic.src = `images/${line.slice(4).trim()}`;
+        pic.style.display = 'block';
+        next();
+      } else if (line.startsWith('jump ')) {
+        let target = line.slice(5).trim();
+        if (labels[target] !== undefined) index = labels[target];
+        next();
+      } else if (line === 'menu:') {
+        showMenu();
+      } else {
+        renderDialogue(line);
+      }
+    }
+
+    function renderDialogue(line) {
+      let match = line.match(/^"([^"]+)"\s+"([^"]+)"$/);
+      if (match) {
+        document.getElementById('name').textContent = match[1];
+        document.getElementById('text').textContent = match[2];
+      } else {
+        document.getElementById('name').textContent = '';
+        document.getElementById('text').textContent = line.replace(/^"|"$/g, '');
+      }
+    }
+
+    function showMenu() {
+      waitingForChoice = true;
+      let container = document.getElementById('choices');
+      container.innerHTML = '';
+
+      while (index < lines.length && lines[index].includes('->')) {
+        let [label, target] = lines[index++].split('->').map(s => s.trim());
+        let btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = label.replace(/^"|"$/g, '');
+        btn.onclick = () => {
+          container.innerHTML = '';
+          waitingForChoice = false;
+          if (labels[target] !== undefined) index = labels[target];
+          next();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    document.getElementById('box').onclick = next;
+  </script>
+</body>
+</html>

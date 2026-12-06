@@ -1,0 +1,7 @@
+label start:
+crank 1
+pic logo.png
+scene bg_out.jpg
+show vasko_happy.png
+"Hello,are you ready to start my CRANKED game?"
+hide pic
