@@ -5,3 +5,6 @@ scene bg_out.jpg
 show vasko_happy.png
 "Hello,are you ready to start my CRANKED game?"
 hide pic
+crank 6
+scene bg_christmas.jpg
+"Oh we js changed the background"
