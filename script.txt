@@ -1,10 +1,121 @@
 label start:
 crank 1
-pic logo.png
 scene bg_out.jpg
 show vasko_happy.png
-"Hello,are you ready to start my CRANKED game?"
-hide pic
+"Vasko" "Hello, are you ready to start my CRANKED game?"
+"Vasko" "Rule number one: every choice turns the knob up. Do NOT let it hit 11 unless you mean it."
+menu:
+"Start normally (Crank 2)" -> normal_start
+"Slam it straight to 6!" -> crank_six
+"CRANK IT TO 11 RIGHT NOW!" -> crank_eleven
+
+label normal_start:
+crank 2
+pic logo.png
+"Vasko" "Nice and smooth. A little logo, calm vibes, zero chaos."
+hidepic
+"Vasko" "Wait... what is that sound behind the Christmas tree?"
+menu:
+"Check it calmly (Crank 3)" -> check_calm
+"Panic immediately! (Crank 8)" -> panic_mode
+
+label check_calm:
+crank 3
+scene bg_christmas.jpg
+"Vasko" "Okay, just festive lights blinking a bit too fast."
+"Vasko" "Still totally under control. Want to push our luck?"
+menu:
+"Push to Crank 7" -> crank_seven
+"Go back to the start" -> start
+
+label crank_six:
 crank 6
 scene bg_christmas.jpg
-"Oh we js changed the background"
+show vasko_sad.png
+"Vasko" "Whoa, okay! The volume just jumped and the screen started shaking!"
+"Vasko" "Everything feels twice as urgent for no reason!"
+menu:
+"Try to cool down (Crank 4)" -> cool_down
+"Keep cranking! (Crank 10)" -> crank_ten
+
+label cool_down:
+crank 4
+scene bg_out.jpg
+show vasko_happy.png
+"Vasko" "Phew. Deep breath. Back outside, lower volume."
+"Vasko" "That was close. Ready for another round?"
+menu:
+"Try Crank 8" -> panic_mode
+"End here (Chill Ending)" -> ending_chill
+
+label check_calm_to_seven:
+crank 7
+
+label crank_seven:
+crank 7
+scene bg_ancient.jpg
+show vasko_sad.png
+"Vasko" "HOW DID WE END UP IN AN ANCIENT RUIN AT CRANK 7?!"
+"Vasko" "The game is escalating faster than the plot!"
+menu:
+"Hit Crank 10" -> crank_ten
+"Hit Crank 11!" -> crank_eleven
+
+label panic_mode:
+crank 8
+scene bg_christmas.jpg
+show vasko_sad.png
+"Vasko" "MAXIMUM OVERTHINKING! WHY IS EVERYTHING SO LOUD?!"
+"Vasko" "One more push and the meter maxes out!"
+menu:
+"Pull back to Crank 5" -> cool_down
+"FULL SEND TO 11!" -> crank_eleven
+
+label crank_ten:
+crank 10
+scene bg_ancient.jpg
+show vasko_sad.png
+"Vasko" "CRANK TEN! THE TEXT IS HUGE AND MY HANDS ARE SHAKING!"
+"Vasko" "Do you dare tap 11?!"
+menu:
+"Stop at 10 (Chaos Ending)" -> ending_chaos
+"CRANK IT TO 11!" -> crank_eleven
+
+label crank_eleven:
+crank 11
+scene bg_ancient.jpg
+show vasko_sad.png
+pic logo.png
+"Vasko" "ELEVEN OUT OF ELEVEN! TOTAL OVERDRIVE! TOO MUCH OF EVERYTHING!"
+hidepic
+"Vasko" "WE BROKE THE DIAL AND SUMMONED PURE JAM CHAOS!"
+menu:
+"Survive Crank 11 (Legend Ending)" -> ending_legend
+"Restart from zero" -> start
+
+label ending_chill:
+crank 2
+scene bg_out.jpg
+show vasko_happy.png
+"ENDING 1/3: CHILL SURVIVOR"
+"Vasko" "You kept it cool and didn't blow the speakers. Respect."
+menu:
+"Play again" -> start
+
+label ending_chaos:
+crank 9
+scene bg_christmas.jpg
+show vasko_sad.png
+"ENDING 2/3: LOUD & UNHINGED"
+"Vasko" "Everything was cranked way past reasonable, and honestly? Iconic."
+menu:
+"Play again" -> start
+
+label ending_legend:
+crank 11
+scene bg_ancient.jpg
+show vasko_happy.png
+"ENDING 3/3: CRANKED TO 11 LEGEND"
+"Vasko" "You pushed past every limit and lived to tell the tale!"
+menu:
+"Play again" -> start
